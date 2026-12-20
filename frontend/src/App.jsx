@@ -61,7 +61,7 @@ export function App() {
           </ul>
         </nav>
 
-        <main>
+        <main className="main-content">
           <Routes>
             <Route path="/" element={<Navigate to="/overview" replace />} />
             {Object.entries(pageComponents).map(([path, component]) => (
