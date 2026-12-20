@@ -88,39 +88,40 @@ class PublishingAgent(BaseAgent):
         # Store in-memory
         self._published[project_id] = result
 
-        # Persist to database
-        try:
-            from ..core.database import SessionLocal
-            db = SessionLocal()
-            save_publishing_record(
-                db,
-                project_id=project_id,
-                platform=platform,
-                status="published",
-                video_path=video_path,
-                caption=caption,
-                approval_id=approval_id,
-                platform_media_id=result["platform_media_id"],
-                published_at=now,
-            )
-            # Update project status to published
+        # Persist to database (only when project_id is a valid integer DB ID)
+        if str(project_id).isdigit():
+            db = None
             try:
-                pid = int(project_id)
-                update_project_status(db, pid, "published", video_path=video_path)
-            except (ValueError, TypeError):
-                pass
-            db.close()
-        except Exception as e:
-            logger.warning(f"Failed to persist publishing task: {e}")
+                from ..core.database import SessionLocal
+                db = SessionLocal()
+                save_publishing_record(
+                    db,
+                    project_id=project_id,
+                    platform=platform,
+                    status="published",
+                    video_path=video_path,
+                    caption=caption,
+                    approval_id=approval_id,
+                    platform_media_id=result["platform_media_id"],
+                    published_at=now,
+                )
+                update_project_status(db, int(project_id), "published", video_path=video_path)
+            except Exception as e:
+                logger.warning(f"Failed to persist publishing task: {e}")
+            finally:
+                if db is not None:
+                    db.close()
 
         return result
 
     def get_auth_url(self, platform: str, redirect_uri: str = None) -> str:
         """Get OAuth authorization URL for platform."""
+        from urllib.parse import quote
+        encoded_redirect = quote(redirect_uri or "", safe="")
         if platform == "instagram_reels":
-            return f"https://api.instagram.com/oauth/authorize?client_id=YOUR_CLIENT_ID&redirect_uri={redirect_uri}&scope=user_profile,media_publish&response_type=code"
+            return f"https://api.instagram.com/oauth/authorize?client_id=YOUR_CLIENT_ID&redirect_uri={encoded_redirect}&scope=user_profile,media_publish&response_type=code"
         elif platform == "youtube_shorts":
-            return f"https://accounts.google.com/o/oauth2/v2/auth?client_id=YOUR_CLIENT_ID&redirect_uri={redirect_uri}&scope=https://www.googleapis.com/auth/youtube.upload&response_type=code&access_type=offline"
+            return f"https://accounts.google.com/o/oauth2/v2/auth?client_id=YOUR_CLIENT_ID&redirect_uri={encoded_redirect}&scope=https://www.googleapis.com/auth/youtube.upload&response_type=code&access_type=offline"
         return ""
 
     def set_oauth_token(self, platform: str, token: str):

@@ -55,20 +55,23 @@ class ApprovalAgent(BaseAgent):
         self._approvals[project_id] = result
 
         # Persist the agent task
+        db = None
         try:
             from ..core.database import SessionLocal
             db = SessionLocal()
             save_agent_task(
                 db,
-                project_id=project_id if project_id != "unknown" else None,
+                project_id=int(project_id) if str(project_id).isdigit() else None,
                 agent_name="approval",
                 input_data={"content": content, "requires_renewal": requires_renewal},
                 output_data=result,
                 task_status="completed",
             )
-            db.close()
         except Exception as e:
             logger.warning(f"Failed to persist approval task: {e}")
+        finally:
+            if db is not None:
+                db.close()
 
         return result
 
@@ -91,27 +94,26 @@ class ApprovalAgent(BaseAgent):
             self._approvals[project_id]["approved_at"] = now.isoformat()
             self._approvals[project_id]["notes"] = notes
 
-        # Persist to database
-        try:
-            from ..core.database import SessionLocal
-            db = SessionLocal()
-            save_approval_record(
-                db,
-                project_id=project_id,
-                status="approved",
-                approved_by=approved_by,
-                approved_at=now,
-                notes=notes,
-            )
-            # Update project status to approved
+        # Persist to database (only when project_id is a valid integer DB ID)
+        if str(project_id).isdigit():
+            db = None
             try:
-                pid = int(project_id)
-                update_project_status(db, pid, "approved")
-            except (ValueError, TypeError):
-                pass
-            db.close()
-        except Exception as e:
-            logger.warning(f"Failed to persist approval: {e}")
+                from ..core.database import SessionLocal
+                db = SessionLocal()
+                save_approval_record(
+                    db,
+                    project_id=project_id,
+                    status="approved",
+                    approved_by=approved_by,
+                    approved_at=now,
+                    notes=notes,
+                )
+                update_project_status(db, int(project_id), "approved")
+            except Exception as e:
+                logger.warning(f"Failed to persist approval: {e}")
+            finally:
+                if db is not None:
+                    db.close()
 
         return result
 
@@ -134,21 +136,25 @@ class ApprovalAgent(BaseAgent):
             self._approvals[project_id]["rejected_at"] = now.isoformat()
             self._approvals[project_id]["reason"] = reason
 
-        # Persist to database
-        try:
-            from ..core.database import SessionLocal
-            db = SessionLocal()
-            save_approval_record(
-                db,
-                project_id=project_id,
-                status="rejected",
-                rejected_by=rejected_by,
-                rejected_at=now,
-                reason=reason,
-            )
-            db.close()
-        except Exception as e:
-            logger.warning(f"Failed to persist rejection: {e}")
+        # Persist to database (only when project_id is a valid integer DB ID)
+        if str(project_id).isdigit():
+            db = None
+            try:
+                from ..core.database import SessionLocal
+                db = SessionLocal()
+                save_approval_record(
+                    db,
+                    project_id=project_id,
+                    status="rejected",
+                    rejected_by=rejected_by,
+                    rejected_at=now,
+                    reason=reason,
+                )
+            except Exception as e:
+                logger.warning(f"Failed to persist rejection: {e}")
+            finally:
+                if db is not None:
+                    db.close()
 
         return result
 
