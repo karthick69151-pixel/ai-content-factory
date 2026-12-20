@@ -1,0 +1,36 @@
+# Environment variables (never commit)
+.env
+
+# Python
+__pycache__/
+*.py[c]
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env/
+
+# SQLite database
+*.db
+*.sqlite
+*.sqlite3
+
+# Node.js
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+data/logs/*.log
+
+# OS
+.DS_Store
+Thumbs.db
