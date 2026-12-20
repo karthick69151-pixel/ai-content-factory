@@ -172,8 +172,9 @@ const api = {
     request(`/analytics/${encodeURIComponent(projectId)}`),
   getAllAnalytics: () => request("/analytics/"),
 
-  // Health
+  // Health & Status
   health: () => request("/health"),
+  getStatus: () => request("/api/status"),
 };
 
 export { api, ApiError };

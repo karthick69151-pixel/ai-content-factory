@@ -1,11 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "../components/Card";
+import { api } from "../services/api";
 
 export function SettingsPage() {
   const [defaultProvider, setDefaultProvider] = useState("gemini");
   const [defaultLanguages, setDefaultLanguages] = useState("en,ta,hi");
   const [debugMode, setDebugMode] = useState(true);
   const [supportedPlatforms, setSupportedPlatforms] = useState("instagram,youtube");
+  const [status, setStatus] = useState(null);
+  const [statusError, setStatusError] = useState(null);
+  const [loadingStatus, setLoadingStatus] = useState(false);
+
+  const loadStatus = async () => {
+    setLoadingStatus(true);
+    setStatusError(null);
+    try {
+      const data = await api.getStatus();
+      setStatus(data);
+    } catch (err) {
+      setStatusError(err.message || "Could not load system status");
+    } finally {
+      setLoadingStatus(false);
+    }
+  };
+
+  useEffect(() => {
+    loadStatus();
+  }, []);
 
   const providers = [
     { value: "gemini", label: "Google Gemini" },
@@ -23,6 +44,35 @@ export function SettingsPage() {
     <div className="page settings">
       <h1>Settings</h1>
       <p className="subtitle">Configure AI Content Factory</p>
+
+      <div className="settings-section">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h2>System Diagnostics</h2>
+          <button type="button" className="btn" onClick={loadStatus} disabled={loadingStatus}>
+            {loadingStatus ? "Refreshing..." : "Refresh"}
+          </button>
+        </div>
+        {statusError && <p className="helper" style={{ color: "#f87171" }}>⚠️ {statusError}</p>}
+        {status && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px", marginTop: "12px" }}>
+            <Card title="API Status" value={`${status.status} (v${status.version})`} />
+            <Card title="Database" value={status.database?.healthy ? "Healthy" : "Unhealthy"} />
+            <Card title="FFmpeg" value={status.ffmpeg?.available ? "Available" : "Not Found"} />
+            <Card title="Projects" value={String(status.database?.counts?.projects ?? 0)} />
+            <Card title="Agent Tasks" value={String(status.database?.counts?.tasks ?? 0)} />
+            <Card title="Approvals" value={String(status.database?.counts?.approvals ?? 0)} />
+            <Card title="Publications" value={String(status.database?.counts?.publications ?? 0)} />
+          </div>
+        )}
+        {status?.ai_providers?.configured && (
+          <p className="helper" style={{ marginTop: "12px" }}>
+            Configured AI Providers:{" "}
+            {Object.entries(status.ai_providers.configured)
+              .map(([name, ok]) => `${name}: ${ok ? "✅" : "⚠️"}`)
+              .join(" | ")}
+          </p>
+        )}
+      </div>
 
       <form onSubmit={handleSave} className="settings-form">
         <div className="settings-section">
