@@ -1,95 +1,87 @@
 # Professional AI Content Factory
 
-## Project Status
-Stage 1: Foundation Setup in progress.
+An AI-powered content factory for producing short-form social videos (Instagram Reels & YouTube Shorts) with a safety-first workflow: **research ? verify ? script ? translate ? produce ? QC ? human approval ? publish ? analytics**.
 
-## Architecture
-Modular FastAPI backend with React + Vite frontend.
-SQLite database with PostgreSQL migration path.
+> **Safety rules (enforced by design):** never publish without explicit human approval, never invent facts/statistics, never store social passwords (OAuth only), never overwrite original videos, and require renewed approval if approved content changes.
 
-## Content Categories
-Technology, education, business, entertainment, science, lifestyle, finance and more.
+## What’s included
 
-## Supported Languages
-English, Tamil, Hindi and other languages through configurable settings.
+- **Backend:** FastAPI + SQLAlchemy (SQLite by default) with 10 agent endpoints (research, verification, script, translation, video, audio, quality, approval, publishing, analytics) and project/task persistence.
+- **Frontend:** React + Vite dashboard (Overview, Research, Script Studio, Translation Studio, Approval Centre, Publishing, Analytics, Settings, Project Detail).
+- **AI provider layer:** Gemini REST via `urllib` (no SDK required) with timeout, retries, circuit breaker, and placeholder fallback when keys/rate limits fail.
+- **Deployment:** Dockerfiles + `docker-compose.yml` + `render.yaml`.
 
-## Supported Platforms
-Instagram Reels and YouTube Shorts.
+## Quick start (local)
 
-## AI Agents (Planned)
-- Research Agent âœ“
-- Fact Verification Agent
-- Script Writer Agent
-- Translation Agent
-- Video Production Agent
-- Audio Agent
-- Quality Control Agent
-- Approval Agent
-- Publishing Agent
-- Analytics Agent
+### 1) Backend
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env   # then edit .env (set GOOGLE_API_KEY etc.)
+python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+```
+- API: http://localhost:8000
+- Docs: http://localhost:8000/docs
+- Health: http://localhost:8000/health
 
-## Dashboard
-Professional futuristic dark interface with:
-- Overview, Research, AI Agents, Script Studio, Translation Studio,
-- Video Production, Audio Studio, Approval Centre, Publishing Calendar, Analytics,
-- Settings
+### 2) Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+- App: http://localhost:5173
+- Dev proxy forwards API routes to `http://localhost:8000` (see `frontend/vite.config.js`).
 
-## Technology Stack
-- Python backend with FastAPI
-- HTML/CSS/JavaScript frontend with React + Vite
-- SQLite initially, with PostgreSQL migration path
-- FFmpeg for video processing
-- Modular AI provider architecture (Google Gemini prioritized, OpenRouter alternative)
-- Secure environment variables for API keys
+## Configuration
 
-## Safety Requirements
-- Never publish without explicit approval
-- Never invent news, facts or statistics
-- Never store social media passwords
-- Never overwrite original videos
-- Preserve logs and error reports
-- Require renewed approval if approved content changes
+Copy `.env.example` to `.env`. Key settings:
 
-## Development Rules
-A. First inspect the complete existing project folder
-B. Do not delete or overwrite working code
-C. If the Research Agent from the existing starter project is present, inspect and preserve it
-D. Create a detailed architecture and development roadmap
-E. Explain the purpose of every important folder and module
-F. Implement one stage at a time
-G. Run tests after every significant change
-H. Never claim a feature is implemented until it is tested
-I. Prefer free and open-source tools where practical
-J. Ask before installing dependencies or using paid APIs
+- `GOOGLE_API_KEY` / `OPENROUTER_API_KEY` / `OPENAI_API_KEY` – AI provider keys (missing/invalid keys fall back to placeholder mode).
+- `DEFAULT_AI_PROVIDER` / `GEMINI_MODEL` – provider + model selection.
+- `DATABASE_URL` – defaults to local SQLite `data/content_factory.db`.
+- `SECRET_KEY` – set a real secret for production.
+- `ALLOWED_ORIGINS` – comma-separated CORS origins for the frontend.
+- `NEVER_PUBLISH_WITHOUT_APPROVAL`, `NEVER_OVERWRITE_ORIGINALS`, `REQUIRE_APPROVAL_RENEWAL` – safety flags (keep `true`).
 
-## Stage 1: Foundation Setup
-- [ ] Project structure and configuration
-- [ ] Backend foundation (FastAPI, database)
-- [ ] Frontend foundation (React + Vite dashboard)
-- [ ] Environment variable configuration
-- [ ] Logging system
-- [ ] Research Agent inspection/preservation
-- [ ] Test backend startup
-- [ ] Test frontend rendering
-- [ ] Research Agent test (without paid API)
+Frontend build-time API base:
+- `VITE_API_BASE` (optional). Leave empty when using the dev proxy or same-origin reverse proxy; set to your backend URL for split deployments.
 
-## Stage 2: Core Agents
-- [ ] Research Agent implementation
-- [ ] Fact Verification Agent
-- [ ] Script Writer Agent
-- [ ] Translation Agent
-- [ ] Video Production Agent
-- [ ] Audio Agent
-- [ ] Quality Control Agent
-- [ ] Approval Agent
-- [ ] Publishing Agent
-- [ ] Analytics Agent
+## Docker (local/prod-like)
 
----
+```bash
+docker compose up --build
+```
+- Frontend: http://localhost:5173
+- Backend: http://localhost:8000
 
-## Quick Start (When Complete)
-1. Install dependencies: `pip install -r requirements.txt`
-2. Configure environment: copy `.env.example` to `.env`
-3. Run the backend: `python -m uvicorn backend.main:app --reload`
-4. Open the frontend at `http://localhost:5173`
-5. Use the dashboard to create content projects
+`docker-compose.yml` reads `.env` and mounts `./data` for persistence.
+
+## Deploy (Render)
+
+`render.yaml` includes a Docker web service for the backend and a static site for the frontend.
+- Set backend env vars: `GOOGLE_API_KEY` (and/or other provider keys), `SECRET_KEY`, `ALLOWED_ORIGINS` (your frontend URL).
+- Set frontend env var: `VITE_API_BASE` to the backend URL (e.g. `https://your-backend.onrender.com`).
+- The frontend includes an SPA rewrite to `index.html`.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+python test_runner.py
+python tests/test_full_pipeline.py
+```
+
+Frontend build:
+```bash
+cd frontend
+npm run build
+```
+
+## Notes / limitations
+
+- **FFmpeg** is required for real video/audio processing; without it the video/audio agents produce placeholder outputs (the app still runs).
+- Real AI calls depend on valid provider keys and quota; the system falls back to deterministic placeholders on timeout/rate-limit.
+- Publishing uses OAuth tokens only (no passwords). Real platform posting requires configured OAuth credentials/tokens.
+- `data/content_factory.db` is local dev data (gitignored). Do not commit `.env` or secrets.

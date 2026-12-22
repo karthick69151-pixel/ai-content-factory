@@ -36,7 +36,6 @@ export function SettingsPage() {
 
   const handleSave = (e) => {
     e.preventDefault();
-    // In a real app, this would save to .env or a settings API
     alert("Settings saved (stored in memory only - restart backend to apply .env changes)");
   };
 
@@ -52,7 +51,7 @@ export function SettingsPage() {
             {loadingStatus ? "Refreshing..." : "Refresh"}
           </button>
         </div>
-        {statusError && <p className="helper" style={{ color: "#f87171" }}>⚠️ {statusError}</p>}
+        {statusError && <p className="helper" style={{ color: "#f87171" }}>Error: {statusError}</p>}
         {status && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px", marginTop: "12px" }}>
             <Card title="API Status" value={`${status.status} (v${status.version})`} />
@@ -68,7 +67,7 @@ export function SettingsPage() {
           <p className="helper" style={{ marginTop: "12px" }}>
             Configured AI Providers:{" "}
             {Object.entries(status.ai_providers.configured)
-              .map(([name, ok]) => `${name}: ${ok ? "✅" : "⚠️"}`)
+              .map(([name, ok]) => `${name}: ${ok ? "yes" : "no"}`)
               .join(" | ")}
           </p>
         )}
@@ -112,11 +111,11 @@ export function SettingsPage() {
         <div className="settings-section">
           <h2>Safety & Compliance</h2>
           <ul className="safety-list">
-            <li>✅ Never publish without explicit human approval</li>
-            <li>✅ Never invent news, facts or statistics</li>
-            <li>✅ Never store social media passwords (OAuth only)</li>
-            <li>✅ Never overwrite original videos</li>
-            <li>✅ Require renewed approval if approved content changes</li>
+            <li>Never publish without explicit human approval</li>
+            <li>Never invent news, facts or statistics</li>
+            <li>Never store social media passwords (OAuth only)</li>
+            <li>Never overwrite original videos</li>
+            <li>Require renewed approval if approved content changes</li>
           </ul>
         </div>
 

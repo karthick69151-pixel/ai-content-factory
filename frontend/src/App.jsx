@@ -18,14 +18,14 @@ import { ProjectDetailPage } from "./pages/ProjectDetailPage";
 
 export function App() {
   const navLinks = [
-    { path: "/overview", label: "Overview", icon: "📊" },
-    { path: "/research", label: "Research", icon: "🔍" },
-    { path: "/script-studio", label: "Script Studio", icon: "📝" },
-    { path: "/translation-studio", label: "Translation Studio", icon: "🌐" },
-    { path: "/approval-centre", label: "Approval Centre", icon: "✅" },
-    { path: "/publishing", label: "Publishing", icon: "📤" },
-    { path: "/analytics", label: "Analytics", icon: "📈" },
-    { path: "/settings", label: "Settings", icon: "⚙️" },
+    { path: "/overview", label: "Overview", icon: "OV" },
+    { path: "/research", label: "Research", icon: "RS" },
+    { path: "/script-studio", label: "Script Studio", icon: "SC" },
+    { path: "/translation-studio", label: "Translation Studio", icon: "TR" },
+    { path: "/approval-centre", label: "Approval Centre", icon: "AP" },
+    { path: "/publishing", label: "Publishing", icon: "PB" },
+    { path: "/analytics", label: "Analytics", icon: "AN" },
+    { path: "/settings", label: "Settings", icon: "ST" },
   ];
 
   const pageComponents = {
@@ -54,7 +54,8 @@ export function App() {
                     isActive ? "nav-link nav-link-active" : "nav-link"
                   }
                 >
-                  {link.icon} {link.label}
+                  <span className="nav-icon">{link.icon}</span>
+                  <span>{link.label}</span>
                 </NavLink>
               </li>
             ))}

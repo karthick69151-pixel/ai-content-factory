@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+.pytest_cache/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Local data / DB / logs
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/logs/
+data/audio/
+data/videos/
+
+# Git/IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS / misc
+.DS_Store
+Thumbs.db
+*.log
+test.txt
